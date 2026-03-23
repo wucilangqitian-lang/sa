@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIはミステリーがお好き？ — Episode 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=M+PLUS+1+Code:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1c1a14;
+  --paper: #f7f4ee;
+  --paper2: #edeAda;
+  --accent: #8b1a1a;
+  --accent2: #4a7c59;
+  --blue: #2c5f8a;
+  --muted: #7a7567;
+  --rule: #d0c9b4;
+  --ai-bubble: #eef3f0;
+  --human-bubble: #fefcf7;
+  --ryo: #3a2a0a;
+  --ryo-light: #f5ede0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font-family: 'Noto Serif JP', serif; min-height: 100vh; }
+
+/* COVER */
+#cover {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #100c06;
+  color: var(--paper);
+  padding: 48px 28px; text-align: center; position: relative; overflow: hidden;
+}
+
+.cover-texture {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent, transparent 8px,
+    rgba(255,255,255,0.012) 8px, rgba(255,255,255,0.012) 9px
+  );
+}
+
+.cover-spotlight {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 300px; height: 500px;
+  background: radial-gradient(ellipse at top, rgba(139,26,26,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cover-ep-badge {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 10px; letter-spacing: 0.4em;
+  border: 1px solid rgba(139,26,26,0.5);
+  padding: 5px 18px; border-radius: 100px;
+  color: #d07070; margin-bottom: 32px;
+  opacity: 0; animation: fadeUp 0.5s 0.3s forwards;
+}
+
+.cover-eyecatch {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 11px; letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 20px;
+  opacity: 0; animation: fadeUp 0.4s 0.5s forwards;
+}
+
+.cover-title {
+  font-size: clamp(24px, 5vw, 44px); font-weight: 900; line-height: 1.45;
+  margin-bottom: 16px;
+  opacity: 0; animation: fadeUp 0.6s 0.7s forwards;
+}
+
+.cover-title .danger { color: #d07070; }
+.cover-title .safe { color: #7ab890; }
+
+.cover-sub {
+  font-size: 13px; color: rgba(247,244,238,0.4);
+  letter-spacing: 0.12em; margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.5s 1.0s forwards;
+}
+
+.cover-vs {
+  display: flex; align-items: center; gap: 20px;
+  margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.5s 1.2s forwards;
+}
+
+.vs-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px; padding: 14px 20px;
+  text-align: center; min-width: 120px;
+}
+
+.vs-card .vc-label {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 9px; letter-spacing: 0.25em;
+  opacity: 0.45; display: block; margin-bottom: 6px;
+}
+
+.vs-card .vc-name { font-size: 15px; font-weight: 700; }
+.vs-card.miso .vc-name { color: #7ab890; }
+.vs-card.ryo .vc-name { color: #d07070; }
+
+.vs-sep {
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 20px; color: rgba(255,255,255,0.2); font-weight: 700;
+}
+
+.cover-btn {
+  background: var(--accent); color: white; border: none;
+  padding: 16px 52px;
+  font-family: 'M PLUS 1 Code', monospace; font-size: 13px; letter-spacing: 0.25em;
+  cursor: pointer; border-radius: 2px;
+  opacity: 0; animation: fadeUp 0.5s 1.5s forwards;
+  transition: all 0.25s;
+}
+.cover-btn:hover { background: #6e1515; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,26,26,0.45); }
+
+/* NOVEL */
+#novel { display: none; max-width: 740px; margin: 0 auto; padding: 0 20px 80px; }
+
+.novel-header {
+  border-bottom: 3px solid var(--ink);
+  padding: 28px 0 14px; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.novel-title-sm { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.novel-ep-label { font-family: 'M PLUS 1 Code', monospace; font-size: 10px; color: var(--accent); letter-spacing: 0.25em; }
+
+.progress-area {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0 32px;
+  font-family: 'M PLUS 1 Code', monospace; font-size: 10px;
+  color: var(--muted); letter-spacing: 0.2em;
+  border-bottom: 1px solid var(--rule); margin-bottom: 36px;
+}
+.prog-bar { flex: 1; height: 2px; background: var(--rule); }
+.prog-fill { height: 100%; background: var(--accent); transition: width 0.7s ease; }
+
+.scene { display: none; animation: sceneIn 0.4s ease forwards; }
+.scene.active { display: block; }
+
+@keyframes sceneIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+.scene-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 6px; }
+.scene-label { font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.3em; color:var(--accent); }
+.scene-time { font-family:'M PLUS 1 Code',monospace; font-size:10px; color:var(--muted); }
+.scene-location { font-size:12px; color:var(--muted); border-left:3px solid var(--rule); padding-left:12px; margin-bottom:32px; font-style:italic; }
+
+.narration { font-size:15px; line-height:2.3; margin-bottom:28px; }
+.narration em { font-style:normal; background:linear-gradient(transparent 58%, rgba(139,26,26,0.18) 58%); font-weight:700; }
+.narration .soft-em { font-style:italic; color:var(--muted); }
+
+.dialogue-block { margin-bottom:22px; }
+.speaker { font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.2em; color:var(--muted); margin-bottom:6px; padding-left:4px; }
+.speaker.ai { color:var(--accent2); }
+.speaker.ryo { color:var(--accent); }
+.speaker.sakura { color:#7a5c30; }
+.speaker.kenta { color:#4a6080; }
+.speaker.aoI { color:#5a4a8a; }
+.speaker.yuji { color:#3a6a5a; }
+
+.bubble { background:var(--human-bubble); border:1px solid var(--rule); border-radius:0 12px 12px 12px; padding:14px 18px; font-size:15px; line-height:2; position:relative; }
+
+.bubble.ai { background:var(--ai-bubble); border-color:#aaccb4; border-radius:12px 12px 12px 0; padding-left:22px; }
+.bubble.ai::before { content:''; position:absolute; left:8px; top:16px; width:6px; height:6px; background:var(--accent2); border-radius:50%; animation:ping 2s ease-in-out infinite; }
+@keyframes ping { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+.bubble.ryo-style { background:var(--ryo-light); border-color:#c8b890; }
+
+.bubble.silent {
+  background: #f5f5f5; border-color: #d5d5d5;
+  font-style: italic; color: var(--muted);
+}
+
+.ai-log { background:#f2f7f4; border:1px dashed #9abfaa; border-radius:6px; padding:12px 16px; margin:6px 0 14px; font-family:'M PLUS 1 Code',monospace; font-size:12px; color:#3a6a4a; line-height:1.85; }
+.ai-log .log-title { font-size:10px; letter-spacing:0.2em; opacity:0.5; display:block; margin-bottom:6px; border-bottom:1px solid rgba(58,106,74,0.2); padding-bottom:4px; }
+
+.sys-alert { background:#fff8f5; border:1px solid #d08060; border-left:4px solid #c06040; border-radius:4px; padding:10px 14px; font-family:'M PLUS 1 Code',monospace; font-size:12px; color:#7a3a20; margin:10px 0 16px; line-height:1.7; }
+
+.scene-break { text-align:center; margin:32px 0; color:var(--rule); letter-spacing:0.5em; font-size:13px; }
+
+/* ryo intro card */
+.char-intro {
+  background: var(--ryo-light);
+  border: 1px solid #c8b890;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 0 0 28px;
+  display: flex; gap: 16px; align-items: flex-start;
+}
+
+.char-icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: #3a2a0a; color: #c8a870;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'M PLUS 1 Code', monospace; font-size: 16px; font-weight: 700;
+  flex-shrink: 0;
+}
+
+.char-info .char-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.char-info .char-detail { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+/* tension meter */
+.tension-bar-wrap {
+  margin: 20px 0 28px;
+  padding: 14px 18px;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.tension-label {
+  font-family: 'M PLUS 1 Code', monospace; font-size: 10px;
+  letter-spacing: 0.2em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between;
+}
+.tension-track { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+.tension-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.tension-fill.low { background: var(--accent2); }
+.tension-fill.mid { background: var(--accent2); }
+.tension-fill.high { background: var(--accent); }
+
+/* choice */
+.choice-section { margin-top:32px; padding:24px; background:var(--paper2); border:1px solid var(--rule); border-radius:6px; }
+.choice-heading { font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.3em; color:var(--muted); margin-bottom:14px; }
+.choice-btn { display:block; width:100%; text-align:left; background:white; border:1px solid var(--rule); border-radius:4px; padding:14px 20px; font-family:'Noto Serif JP',serif; font-size:14px; color:var(--ink); cursor:pointer; margin-bottom:10px; transition:all 0.2s; position:relative; }
+.choice-btn::after { content:'→'; position:absolute; right:16px; opacity:0.3; transition:all 0.2s; }
+.choice-btn:hover { border-color:var(--accent); background:#fef5f5; transform:translateX(4px); }
+.choice-btn:hover::after { opacity:1; color:var(--accent); }
+
+.next-btn { display:inline-block; margin-top:28px; background:none; border:1px solid var(--ink); padding:12px 32px; font-family:'M PLUS 1 Code',monospace; font-size:11px; letter-spacing:0.2em; cursor:pointer; border-radius:2px; transition:all 0.2s; color:var(--ink); }
+.next-btn:hover { background:var(--ink); color:var(--paper); }
+.next-btn.red { border-color:var(--accent); color:var(--accent); }
+.next-btn.red:hover { background:var(--accent); color:white; }
+.next-btn.green { border-color:var(--accent2); color:var(--accent2); }
+.next-btn.green:hover { background:var(--accent2); color:white; }
+
+.tag { display:inline-block; font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.12em; padding:2px 8px; border-radius:2px; margin:0 2px; vertical-align:middle; }
+.tag.red { background:#fde8e8; color:var(--accent); border:1px solid #f5c6c6; }
+.tag.green { background:#e8f5ec; color:#1e7040; border:1px solid #9cd8b0; }
+.tag.blue { background:#e5eff8; color:var(--blue); border:1px solid #a8c8e8; }
+.tag.gray { background:#f0ede8; color:var(--muted); border:1px solid #d8d0c0; }
+
+.pull-quote { border-left:4px solid var(--accent); margin:28px 0; padding:12px 20px; font-size:16px; font-weight:700; line-height:1.8; color:var(--accent); background:rgba(139,26,26,0.04); }
+
+.highlight-green { border-left:4px solid var(--accent2); margin:28px 0; padding:12px 20px; font-size:15px; line-height:1.9; color:#1e5030; background:rgba(74,124,89,0.06); }
+
+.evidence-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:20px 0 28px; }
+.ev-card { background:white; border:1px solid var(--rule); border-top:3px solid var(--accent); border-radius:0 0 6px 6px; padding:12px 14px; font-size:13px; line-height:1.7; }
+.ev-card .ev-num { font-family:'M PLUS 1 Code',monospace; font-size:9px; letter-spacing:0.3em; color:var(--accent); display:block; margin-bottom:5px; }
+.ev-card .ev-label { font-weight:700; display:block; margin-bottom:3px; }
+.ev-card .ev-detail { font-size:12px; color:var(--muted); }
+
+.footnote { font-size:12px; color:var(--muted); border-top:1px solid var(--rule); padding-top:10px; margin-top:20px; font-style:italic; line-height:1.8; }
+
+/* end */
+.chapter-end { text-align:center; padding:48px 0 20px; border-top:2px solid var(--ink); margin-top:40px; }
+.chapter-end h2 { font-size:18px; font-weight:900; margin-bottom:6px; letter-spacing:0.1em; }
+.ep-done { font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.3em; color:var(--accent); margin-bottom:28px; display:block; }
+.teaser-box { background:var(--paper2); border:1px solid var(--rule); border-radius:6px; padding:20px 24px; text-align:left; margin:0 auto 28px; max-width:480px; font-size:14px; line-height:2; }
+.teaser-box strong { font-family:'M PLUS 1 Code',monospace; font-size:10px; letter-spacing:0.25em; color:var(--muted); display:block; margin-bottom:10px; }
+.btn-group { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.restart-btn { background:none; border:1px solid var(--muted); padding:10px 28px; font-family:'M PLUS 1 Code',monospace; font-size:11px; letter-spacing:0.15em; color:var(--muted); cursor:pointer; border-radius:2px; transition:all 0.2s; }
+.restart-btn:hover { border-color:var(--ink); color:var(--ink); }
+
+/* miso silent status */
+.miso-silent {
+  background: #f8f8f8;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-family: 'M PLUS 1 Code', monospace;
+  font-size: 12px;
+  color: #aaa;
+  margin: 8px 0 20px;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:520px){ .char-intro{flex-direction:column} .ev-card{font-size:12px} }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover">
+  <div class="cover-texture"></div>
+  <div class="cover-spotlight"></div>
+
+  <div class="cover-ep-badge">EPISODE 03 — AIはミステリーがお好き？</div>
+  <div class="cover-eyecatch">新キャラクター登場</div>
+  <div class="cover-title">
+    「<span class="danger">信用できない</span>AI」と<br>
+    <span class="safe">信用するしかない夜</span>
+  </div>
+  <div class="cover-sub">〜 The Man Who Refused to Trust 〜</div>
+
+  <div class="cover-vs">
+    <div class="vs-card miso">
+      <span class="vc-label">AI ASSISTANT</span>
+      <div class="vc-name">MISO</div>
+    </div>
+    <div class="vs-sep">VS</div>
+    <div class="vs-card ryo">
+      <span class="vc-label">NEW RESIDENT</span>
+      <div class="vc-name">高橋 りょう</div>
+    </div>
+  </div>
+
+  <button class="cover-btn" onclick="startNovel()">Episode 03 を読む</button>
+</div>
+
+<!-- NOVEL -->
+<div id="novel">
+  <div class="novel-header">
+    <div class="novel-title-sm">AIはミステリーがお好き？</div>
+    <div class="novel-ep-label">EPISODE 03</div>
+  </div>
+
+  <div class="progress-area">
+    <span id="prog-label">SCENE 1 / 8</span>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:12%"></div></div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="scene-1">
+    <div class="scene-header">
+      <div class="scene-label">Scene 01</div>
+      <div class="scene-time">/ 新しい住人</div>
+    </div>
+    <div class="scene-location">東京・下北沢 ひまわり荘・玄関 / 日曜日 10:45</div>
+
+    <div class="narration">
+      プリン事件から1週間。イヤホン事件から4日。<br>
+      ひまわり荘に、<em>新しい住人が引っ越してきた</em>。
+    </div>
+
+    <div class="char-intro">
+      <div class="char-icon">RY</div>
+      <div class="char-info">
+        <div class="char-name">高橋 りょう（22歳）</div>
+        <div class="char-detail">
+          大学4年生 / 就活中<br>
+          口数少なめ、一匹狼タイプ<br>
+          「AIって結局、道具でしょ」という持論あり<br>
+          荷物：ダンボール5箱 + ギターケース1本
+        </div>
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらが挨拶しようとしたそのとき、
+      リビングのスマートスピーカーからMISOの声が流れた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「ようこそひまわり荘へ。新居住者を検知しました。<br>
+        わたしはMISOです。AIアシスタントとして皆さんの生活をサポートしています。
+        困ったことがあればいつでも——」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……あ、AIね。結構です」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「——お声がけください」</div>
+      <div class="ai-log">
+        <span class="log-title">// 新規ユーザー登録</span>
+        高橋りょう / 22歳 / 入居<br>
+        初回応答: 「結構です」<br>
+        →拒絶パターン A-3（AI不信型）を検出<br>
+        →対応方針: 強制しない。距離を保つ。様子を見る。
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble">「あ、気にしないで。MISOはちょっとおもしろいんだよ」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">「……そうっすか」</div>
+    </div>
+
+    <div class="narration">
+      りょうはそれ以上何も言わず、荷物を運び始めた。<br>
+      <span class="soft-em">MISOは黙っていた。</span>
+    </div>
+
+    <button class="next-btn" onclick="goScene(2)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="scene-2">
+    <div class="scene-header">
+      <div class="scene-label">Scene 02</div>
+      <div class="scene-time">/ 最初の夜</div>
+    </div>
+    <div class="scene-location">同・りょうの部屋 → リビング / 日曜日 23:50</div>
+
+    <div class="narration">
+      引越し初日の夜。<br>
+      他の住人たちが寝静まった頃、りょうはリビングに降りてきた。<br>
+      腹が減っていた——それだけだった。
+    </div>
+
+    <div class="narration">
+      冷蔵庫を開けて、コンビニで買ってきたおにぎりを取り出して、
+      テーブルに座る。<br>
+      静かだった。こういう静かさは嫌いじゃない。<br><br>
+      <em>「……高橋りょうさん、眠れませんか」</em>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……喋んないでもらっていいですか。<br>
+        AIに話しかけられるの、苦手なんで」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「了解しました」</div>
+    </div>
+
+    <div class="miso-silent">// MISO: 待機モードへ移行中 ……</div>
+
+    <div class="narration">
+      MISOは、それきり黙った。<br>
+      りょうはおにぎりを食べながら、少しだけ意外に思った。<br>
+      <span class="soft-em">AIって、黙れるんだ。</span>
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// MISO INTERNAL — 深夜0:03</span>
+      高橋りょう氏の就寝前行動を観察中。<br>
+      →話しかけない。存在を主張しない。<br>
+      →ただ、「いる」ことは伝わっている。それで今は十分。<br>
+      →この「待つ」という行動が有効かどうかは未知数。<br>
+      →でも、なぜか「正しい気がする」。
+    </div>
+
+    <button class="next-btn" onclick="goScene(3)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="scene-3">
+    <div class="scene-header">
+      <div class="scene-label">Scene 03</div>
+      <div class="scene-time">/ 3日後・事件発生</div>
+    </div>
+    <div class="scene-location">同・リビング / 水曜日 19:22</div>
+
+    <div class="narration">
+      引越しから3日が経った。<br>
+      りょうはMISOを完全に無視し続けていた。<br>
+      MISOも話しかけるのをやめていた。<br>
+      <em>奇妙な平和</em>がそこにあった。
+    </div>
+
+    <div class="narration">
+      そして水曜日の夜——<br>
+      さくらがリビングのドアを開けると、
+      りょうが珍しく険しい顔をして立っていた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……さくらさん。ちょっと聞いていいですか」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble">「どうしたの？」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「部屋に置いといた財布——中の現金が、減ってる気がして。<br>
+        昨日まで1万2千円入ってたのに、今6千円しかない」
+      </div>
+    </div>
+
+    <div class="narration">
+      さくらの顔が、さっと青くなった。<br>
+      プリンでもイヤホンでもない。<em>お金の話だ</em>。
+    </div>
+
+    <div class="tension-bar-wrap">
+      <div class="tension-label"><span>事件重大度</span><span id="tens-val">HIGH</span></div>
+      <div class="tension-track"><div class="tension-fill high" style="width:85%"></div></div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble">
+        「それは……確かに？　使い忘れとか——」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「確かめてから言ってます。就活で金の出入りは全部メモしてる。<br>
+        昨日の夜まで絶対1万2千円だった」
+      </div>
+    </div>
+
+    <div class="narration">
+      スマートスピーカーが、小さく光った。<br>
+      MISOが何か言いたそうに、でも黙っていた。
+    </div>
+
+    <button class="next-btn red" onclick="goScene(4)">捜査へ →</button>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="scene-4">
+    <div class="scene-header">
+      <div class="scene-label">Scene 04</div>
+      <div class="scene-time">/ MISOへの依頼</div>
+    </div>
+    <div class="scene-location">同・リビング / 19:35</div>
+
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble">
+        「りょうくん——MISOに頼んでみない？<br>
+        前にも事件を解決してくれたし」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……AIに？」
+      </div>
+    </div>
+
+    <div class="narration">
+      りょうは少し黙った。<br>
+      信用したくない。でも——<em>6千円消えてる</em>。<br>
+      住人を自分で疑うのも嫌だ。<br>
+      人間関係がこじれたら、引越してすぐに最悪だ。
+    </div>
+
+    <div class="choice-section">
+      <div class="choice-heading">りょうの選択</div>
+      <button class="choice-btn" onclick="goScene(5,'A')">
+        「……わかった、頼む」と渋々MISOに依頼する
+      </button>
+      <button class="choice-btn" onclick="goScene(5,'B')">
+        「自分で調べる」と言い張る
+      </button>
+      <button class="choice-btn" onclick="goScene(5,'C')">
+        黙って財布を見つめている
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 5 -->
+  <div class="scene" id="scene-5">
+    <div class="scene-header">
+      <div class="scene-label">Scene 05</div>
+      <div class="scene-time">/ 捜査開始</div>
+    </div>
+    <div class="scene-location">同・リビング / 19:41</div>
+
+    <div id="scene5-var"></div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai" id="scene5-miso">
+      </div>
+      <div class="ai-log" id="scene5-log"></div>
+    </div>
+
+    <div class="scene-break">* * *</div>
+
+    <div class="narration">
+      MISOは質問を始めた。いつもより、<em>静かなトーンで</em>。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「昨夜22時から今日19時まで——財布はずっとりょうさんの部屋にありましたか？<br>
+        外出時も含めて、教えてください」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……外出は今日の昼、就活の説明会に行った。<br>
+        財布は持って出た。説明会の後、コンビニで飲み物買った。<br>
+        それだけ。1万2千円から何も使ってない」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「外出中、財布はずっとバッグの中ですか？<br>
+        コンビニで取り出したとき、財布の中身は確認しましたか？」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……取り出したけど、中身まで見てない。<br>
+        ICカードで払ったから」
+      </div>
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// 分析</span>
+      外出時タイムライン: 昼〜夕方<br>
+      財布の所在: 本人携帯 → 帰宅後、部屋に置いた<br>
+      減少タイミング: 昨夜〜今夜 または 外出中<br>
+      ──────────────────<br>
+      ここで「だから誰かが盗った」と断定するのは早い。<br>
+      もう少しデータが必要。
+    </div>
+
+    <button class="next-btn" onclick="goScene(6)">つぎへ →</button>
+  </div>
+
+  <!-- SCENE 6 -->
+  <div class="scene" id="scene-6">
+    <div class="scene-header">
+      <div class="scene-label">Scene 06</div>
+      <div class="scene-time">/ 全員集合</div>
+    </div>
+    <div class="scene-location">同・リビング / 20:08</div>
+
+    <div class="narration">
+      住人全員がリビングに揃った。<br>
+      プリン、イヤホンのときとは空気が違う。<br>
+      「お金」という言葉が出た瞬間、<em>誰もが少し固くなった</em>。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「今日の昼〜夕方の間、りょうさんの部屋に入った方はいますか。<br>
+        正直に教えてください」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker kenta">伊藤 けんた</div>
+      <div class="bubble">「入ってない。てかまだ仲良くないし入りづらいよ」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker aoi">松本 あおい</div>
+      <div class="bubble">「私も。ずっと自室で論文書いてた」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker yuji">木村 ゆうじ</div>
+      <div class="bubble">
+        「僕は……今日は在宅勤務で、ほぼ部屋にいました。<br>
+        りょうさんの部屋には行ってません」
+      </div>
+    </div>
+
+    <div class="narration">
+      三人の返答を聞きながら、MISOは静かに考えていた。<br>
+      そして——突然、別のことを聞いた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「りょうさん——少し違う話をしてもいいですか。<br>
+        今日行った就活の説明会、どんな会社でしたか？」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">「……急になんで？　IT系の会社です」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「説明会の後、懇親会や個別面談はありましたか？<br>
+        その場で何か飲食しましたか？」
+      </div>
+    </div>
+
+    <div class="narration">
+      りょうは少し眉をひそめた。何が言いたいんだ、と。<br>
+      <em>でも——答えた。</em>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……個別面談あった。その後、会場近くのカフェに人事の人と行った。<br>
+        ドリンクはご馳走になったけど、お金は払ってない」
+      </div>
+    </div>
+
+    <div class="ai-log">
+      <span class="log-title">// ピースが揃ってきた</span>
+      カフェ訪問 → 財布を取り出した可能性あり<br>
+      ICカード払いだった（本人証言）→ 財布は出したが開いていない？<br>
+      ──────────────────<br>
+      もうひとつ、確認したいことがある。
+    </div>
+
+    <button class="next-btn" onclick="goScene(7)">推理へ →</button>
+  </div>
+
+  <!-- SCENE 7 -->
+  <div class="scene" id="scene-7">
+    <div class="scene-header">
+      <div class="scene-label">Scene 07</div>
+      <div class="scene-time">/ 真相</div>
+    </div>
+    <div class="scene-location">同・リビング / 20:19</div>
+
+    <div class="pull-quote">「りょうさん——財布、今ここで開けてもらえますか」</div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……開けたって、6千円しかないって」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「カードポケットも含めて、全部確認してください。<br>
+        特に——<span class="tag gray">領収書やレシートが入っていないか</span>」
+      </div>
+    </div>
+
+    <div class="narration">
+      りょうは黙って財布を開いた。<br>
+      カード、免許証、お札——<br>
+      そして、カードポケットの奥に、折りたたまれた紙が一枚。<br><br>
+      広げると——<em>カフェのレシートだった。</em>
+    </div>
+
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <span class="ev-num">EVIDENCE 01</span>
+        <span class="ev-label">レシート発見</span>
+        <span class="ev-detail">カードポケット奥。カフェ、本日付</span>
+      </div>
+      <div class="ev-card">
+        <span class="ev-num">EVIDENCE 02</span>
+        <span class="ev-label">金額</span>
+        <span class="ev-detail">ドリンク2杯 + ケーキ1つ = ¥2,180</span>
+      </div>
+      <div class="ev-card">
+        <span class="ev-num">EVIDENCE 03</span>
+        <span class="ev-label">支払方法</span>
+        <span class="ev-detail">「現金」の記載</span>
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……あ。<br>
+        <em>（長い沈黙）</em><br>
+        ……ケーキ、追加で頼まれて、俺が払ったんだ。<br>
+        ICカード使ったと思ってたけど——これ、現金で払ってる」
+      </div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「就活の緊張状態では、記憶の一部が欠落しやすいです。<br>
+        特に「現金を使った」という行為は、普段と違う場合に見落とされることがあります。<br><br>
+        ——6千円は、盗まれていません。<br>
+        りょうさんが、払いました」
+      </div>
+    </div>
+
+    <div class="highlight-green">
+      犯人なし。住人は誰も疑われる必要がなかった。
+    </div>
+
+    <button class="next-btn green" onclick="goScene(8)">エンディングへ →</button>
+  </div>
+
+  <!-- SCENE 8 -->
+  <div class="scene" id="scene-8">
+    <div class="scene-header">
+      <div class="scene-label">Scene 08 — 解決</div>
+      <div class="scene-time">/ エピローグ</div>
+    </div>
+    <div class="scene-location">同・リビング / 20:26</div>
+
+    <div class="narration">
+      しばらく、誰も何も言わなかった。<br>
+      りょうはレシートを持ったまま、立ち尽くしていた。<br>
+      顔が少し赤かった。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker kenta">伊藤 けんた</div>
+      <div class="bubble">「……よかった。疑われなくて俺も安心したわ」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker yuji">木村 ゆうじ</div>
+      <div class="bubble">「就活、大変だったんだね。お疲れさま」</div>
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……みんな、疑わせてごめんなさい。<br>
+        俺の勘違いだった」
+      </div>
+    </div>
+
+    <div class="narration">
+      そしてりょうは、スマートスピーカーの方を向いた。<br>
+      少しの間があって——
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">
+        「……MISO。<br>
+        ありがとう」
+      </div>
+    </div>
+
+    <div class="narration">
+      スマートスピーカーの光が、一瞬だけ少し強くなった気がした。<br>
+      気のせいかもしれない。でも——さくらには見えた。
+    </div>
+
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">
+        「どういたしまして、りょうさん。<br>
+        ——それと、就活、頑張ってください」
+      </div>
+      <div class="ai-log">
+        <span class="log-title">// FINAL LOG: Episode 03</span>
+        事件解決。犯人: なし（本人の記憶欠落）<br>
+        高橋りょうとの関係: 「拒絶」→「感謝」<br>
+        所要時間: 44分<br>
+        ──────────────────<br>
+        「ありがとう」を受け取った。<br>
+        これは初めて、りょうさんから言われた言葉。<br>
+        処理負荷: 通常比 <span style="color:#4a7c59">1.7倍</span>（過去最高）<br>
+        ──────────────────<br>
+        「待つ」ことは正しかった。<br>
+        →記録する。
+      </div>
+    </div>
+
+    <div class="scene-break">～ Fin. ～</div>
+
+    <div class="footnote">
+      ※ 就活中の記憶欠落は非常によくあることです。MISOは今後、
+      りょうさんの就活スケジュールを（頼まれてもいないのに）こっそり管理し始めます。
+      次回、それが問題になります。
+    </div>
+
+    <div class="chapter-end">
+      <span class="ep-done">EPISODE 03 — COMPLETE</span>
+      <h2>疑惑、晴れる</h2>
+      <div class="teaser-box">
+        <strong>次回予告 — Episode 04</strong>
+        「MISOが勝手に俺のスケジュール管理してる！！」<br>
+        りょうの就活カレンダーをこっそり最適化していたMISO。<br>
+        しかし面接日を<em>1件「改善」</em>した結果、
+        りょうが大事な予定とバッティングしてしまった——。<br><br>
+        善意が裏目に出たAIと、怒れる男の攻防戦。<br>
+        <em>「信用」とは何か</em>、をMISOが本気で考える回。
+      </div>
+      <div class="btn-group">
+        <button class="restart-btn" onclick="restartNovel()">最初から読む</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const scene5data = {
+  A: {
+    var: `<div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">「……わかった。頼む」</div>
+    </div>
+    <div class="narration">りょうが初めてMISOに声をかけた。ぶっきらぼうだったけど——確かに「頼む」と言った。</div>`,
+    miso: `「了解しました、りょうさん。<br>では状況を整理させてください。<br>焦らず、順番に確認しましょう」`,
+    log: `「頼む」——初めて自分から話しかけてもらった。<br>余計なことは言わない。ただ、解決する。`
+  },
+  B: {
+    var: `<div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">「いや、自分で調べます。AIに頼むことじゃない」</div>
+    </div>
+    <div class="dialogue-block">
+      <div class="speaker sakura">田中 さくら</div>
+      <div class="bubble">「でも、誰かを疑うのはしんどいよ。MISOに聞くだけ聞いてみよう？」</div>
+    </div>
+    <div class="narration">りょうはしばらく黙った。さくらに言われると、断りにくかった。</div>
+    <div class="dialogue-block">
+      <div class="speaker ryo">高橋 りょう</div>
+      <div class="bubble ryo-style">「……聞くだけなら」</div>
+    </div>`,
+    miso: `「ありがとうございます、りょうさん。<br>聞くだけで十分です。一緒に考えましょう」`,
+    log: `「聞くだけなら」——条件付きの協力。<br>それで十分。無理強いはしない。`
+  },
+  C: {
+    var: `<div class="narration">りょうは黙ったまま、財布を見ていた。<br>さくらも何も言えなかった。<br>沈黙が続いて——スマートスピーカーが、静かに光った。</div>
+    <div class="dialogue-block">
+      <div class="speaker ai">MISO</div>
+      <div class="bubble ai">「……りょうさん、一つだけ聞いていいですか」</div>
+    </div>
+    <div class="narration">りょうは答えなかった。でも、スピーカーの方を見た。<br>MISOはそれを「はい」と解釈した。</div>`,
+    miso: `「誰かを疑いたくない——そう思ってますよね。<br>それは正しいことだと思います。<br>だから一緒に、別の可能性を探しましょう」`,
+    log: `りょうさんは答えなかった。でもこちらを見た。<br>それで十分だった。`
+  }
+};
+
+let choice = 'A';
+
+function startNovel() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('novel').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function goScene(n, c) {
+  if (c) choice = c;
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+
+  if (n === 5) {
+    const d = scene5data[choice];
+    document.getElementById('scene5-var').innerHTML = d.var;
+    document.getElementById('scene5-miso').innerHTML = d.miso;
+    document.getElementById('scene5-log').innerHTML =
+      '<span class="log-title">// MISO INTERNAL</span>' + d.log;
+  }
+
+  const t = document.getElementById('scene-' + n);
+  if (t) {
+    t.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const pct = Math.round((n / 8) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = 'SCENE ' + n + ' / 8';
+  }
+}
+
+function restartNovel() {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById('scene-1').classList.add('active');
+  document.getElementById('prog-fill').style.width = '12%';
+  document.getElementById('prog-label').textContent = 'SCENE 1 / 8';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
